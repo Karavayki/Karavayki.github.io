@@ -7,7 +7,7 @@ export const site = {
 
   // One or two short sentences under your name. Plain text.
   intro:
-    'Software engineer in the Seattle area, working mostly in C++ and systems programming. ' +
+    'Software engineer in the Seattle area, working mostly in the agentic AI space. ' +
     'Below are small games I made that you can play right in your browser.',
 
   // Used for search results and link previews.
