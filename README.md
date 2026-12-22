@@ -38,9 +38,7 @@ LinkedIn).
    `facts` and `order` (smaller comes first).
 3. Push. CI checks that the Play and Source links work before deploying.
 
-`cassowary-country.yaml` is already there with `hidden: true`, because that repo is
-still private. When the game is public and playing at its address, add its
-screenshot, uncomment the two image lines and set `hidden: false`.
+To take a game off the site without deleting it, set `hidden: true` in its file.
 
 ## Add a blog post
 

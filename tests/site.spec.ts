@@ -38,12 +38,15 @@ test('home page shows the name, intro and every game', async ({ page }, info) =>
     }
   }
 
-  // Puppy Finds Home is the first game; a game marked hidden must not show.
+  // Both games show, with links to where they are played.
   await expect(page.getByRole('link', { name: 'Play Puppy Finds Home' })).toHaveAttribute(
     'href',
     'https://karavayki.github.io/puppy-home-web/',
   );
-  await expect(page.locator('article[data-game="cassowary-country"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Play Cassowary Country' })).toHaveAttribute(
+    'href',
+    'https://karavayki.github.io/cassowary-country/',
+  );
 
   await page.screenshot({ path: `${SHOTS}/home-${info.project.name}.png`, fullPage: true });
   expect(errors).toEqual([]);
