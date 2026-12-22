@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://karavayki.github.io/sitemap-index.xml

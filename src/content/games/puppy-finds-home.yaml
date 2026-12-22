@@ -1,0 +1,12 @@
+title: Puppy Finds Home
+blurb: >-
+  Guide a little puppy across a garden that wraps around on itself to reach its cottage,
+  while cats try to catch it. Bark to stun them and jump to get away.
+play: https://karavayki.github.io/puppy-home-web/
+source: https://github.com/Karavayki/puppy-home-web
+image: ./puppy-finds-home.png
+imageAlt: An orange puppy running through an isometric garden with trees, a pond and cats, at golden hour.
+facts:
+  - Keyboard or touch
+  - TypeScript and PixiJS
+order: 1

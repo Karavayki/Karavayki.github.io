@@ -1,0 +1,177 @@
+@import '@fontsource-variable/bricolage-grotesque/wdth.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+
+/*
+  Tokens. Colours come from the games' own garden at golden hour:
+  pale morning mist for the page, moss for text, marigold for the one action.
+*/
+:root {
+  --mist: #eef2ee;
+  --paper: #fbfcfa;
+  --moss: #1f3a2b;
+  --fern: #3f6b35;
+  --slate: #56635a;
+  --line: #cdd7cd;
+  --marigold: #f2b33d;
+  --marigold-deep: #d98f12;
+
+  --font-display: 'Bricolage Grotesque Variable', 'Avenir Next', system-ui, sans-serif;
+  --font-text: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+
+  /* Type scale: ratio 1.25 from a 18px base (Practical Typography: 15-25px body). */
+  --step--1: 0.9rem;
+  --step-0: 1.125rem;
+  --step-1: 1.4rem;
+  --step-2: 1.76rem;
+  --step-3: 2.2rem;
+  --step-hero: clamp(3.2rem, 11vw, 7.5rem);
+
+  /* Spacing scale (Refactoring UI: a fixed scale, not ad hoc values). */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+  --s9: 7rem;
+
+  --measure: 64ch;
+  --page: 68rem;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mist);
+  color: var(--moss);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--marigold-deep);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: -4rem;
+  background: var(--paper);
+  padding: var(--s2) var(--s4);
+  z-index: 10;
+}
+
+.skip:focus {
+  top: var(--s4);
+}
+
+.section-title {
+  font-size: var(--step-2);
+  margin-bottom: var(--s6);
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+.prose > * + * {
+  margin-top: var(--s5);
+}
+
+.prose h2 {
+  font-size: var(--step-2);
+  margin-top: var(--s7);
+}
+
+.prose h3 {
+  font-size: var(--step-1);
+  margin-top: var(--s6);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.25em;
+}
+
+.prose code {
+  font-size: 0.9em;
+}
+
+.prose pre {
+  padding: var(--s4);
+  overflow-x: auto;
+  border-radius: 6px;
+  font-size: var(--step--1);
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: var(--s5);
+  border-left: 3px solid var(--line);
+  color: var(--slate);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

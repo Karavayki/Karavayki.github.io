@@ -1,0 +1,152 @@
+---
+import Base from '../layouts/Base.astro';
+import GameCard from '../components/GameCard.astro';
+import PostList from '../components/PostList.astro';
+import Embed from '../components/Embed.astro';
+import { site } from '../site.config';
+import { visibleGames, publishedPosts, visibleMedia } from '../lib/content';
+
+const games = await visibleGames();
+const posts = (await publishedPosts()).slice(0, 3);
+const media = (await visibleMedia()).slice(0, 2);
+---
+
+<Base>
+  <section class="hero">
+    <svg class="grid" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="iso" width="56" height="32" patternUnits="userSpaceOnUse">
+          <path d="M0 16 L28 0 L56 16 L28 32 Z" fill="none" stroke="currentColor" stroke-width="1"></path>
+        </pattern>
+        <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.9"></stop>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+        </linearGradient>
+        <mask id="fade-mask">
+          <rect width="100%" height="100%" fill="url(#fade)"></rect>
+        </mask>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#iso)" mask="url(#fade-mask)"></rect>
+    </svg>
+    <div class="wrap hero-inner">
+      <h1>{site.name}</h1>
+      <p class="intro">{site.intro}</p>
+      <ul class="links">
+        {
+          site.links.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap block" aria-labelledby="games-title">
+    <h2 id="games-title" class="section-title">Games</h2>
+    <div class="games">
+      {games.map((game, i) => <GameCard game={game} eager={i === 0} />)}
+    </div>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="wrap block" aria-labelledby="writing-title">
+        <h2 id="writing-title" class="section-title">Writing</h2>
+        <PostList posts={posts} />
+        <p class="more">
+          <a href="/blog/">All writing</a>
+        </p>
+      </section>
+    )
+  }
+
+  {
+    media.length > 0 && (
+      <section class="wrap block" aria-labelledby="media-title">
+        <h2 id="media-title" class="section-title">Music and video</h2>
+        <div class="media">
+          {media.map((m) => (
+            <figure>
+              <Embed item={m} />
+              <figcaption>{m.data.title}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p class="more">
+          <a href="/media/">All music and video</a>
+        </p>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--s9) var(--s8);
+    color: var(--line);
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-inner {
+    position: relative;
+    color: var(--moss);
+  }
+  h1 {
+    font-size: var(--step-hero);
+    font-variation-settings: 'wdth' 75;
+    letter-spacing: -0.02em;
+    line-height: 0.92;
+    max-width: 9ch;
+  }
+  .intro {
+    margin-top: var(--s6);
+    font-size: var(--step-1);
+    line-height: 1.45;
+    max-width: 34ch;
+  }
+  .links {
+    list-style: none;
+    padding: 0;
+    margin: var(--s5) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s5);
+  }
+  .links a {
+    color: var(--fern);
+  }
+  .block {
+    padding-top: var(--s8);
+  }
+  .games {
+    display: grid;
+    gap: var(--s9);
+  }
+  .media {
+    display: grid;
+    gap: var(--s6);
+  }
+  @media (min-width: 48rem) {
+    .media {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    margin-top: var(--s2);
+    color: var(--slate);
+  }
+  .more {
+    margin-top: var(--s6);
+  }
+</style>

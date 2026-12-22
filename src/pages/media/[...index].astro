@@ -1,0 +1,64 @@
+---
+// The /media/ page exists only once there is at least one track or video.
+import Base from '../../layouts/Base.astro';
+import Embed from '../../components/Embed.astro';
+import { visibleMedia } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const media = await visibleMedia();
+  return media.length > 0 ? [{ params: { index: undefined }, props: { media } }] : [];
+}
+
+const { media } = Astro.props;
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<Base title="Music and video" description="Music and videos.">
+  <section class="wrap page">
+    <h1>Music and video</h1>
+    <div class="list">
+      {
+        media.map((m) => (
+          <figure>
+            <Embed item={m} />
+            <figcaption>
+              <strong>{m.data.title}</strong>
+              <time datetime={m.data.date.toISOString().slice(0, 10)}>{fmt.format(m.data.date)}</time>
+              {m.data.note && <p>{m.data.note}</p>}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-top: var(--s7);
+  }
+  h1 {
+    font-size: var(--step-3);
+    margin-bottom: var(--s7);
+  }
+  .list {
+    display: grid;
+    gap: var(--s7);
+    max-width: 48rem;
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    margin-top: var(--s3);
+  }
+  time {
+    margin-left: var(--s3);
+    color: var(--slate);
+    font-size: var(--step--1);
+  }
+  figcaption p {
+    margin-top: var(--s2);
+    max-width: var(--measure);
+  }
+</style>

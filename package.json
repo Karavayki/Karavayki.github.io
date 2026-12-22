@@ -1,0 +1,31 @@
+{
+  "name": "karavayki.github.io",
+  "version": "1.0.0",
+  "description": "Personal site of Andrei Kuznetsov",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:links": "node scripts/check-links.mjs dist",
+    "test": "playwright test",
+    "check:live": "node scripts/check-links.mjs https://karavayki.github.io/"
+  },
+  "author": "Andrei Kuznetsov",
+  "license": "SEE LICENSE IN LICENSE",
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "linkinator": "^8.1.0"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

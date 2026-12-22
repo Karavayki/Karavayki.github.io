@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  item: CollectionEntry<'media'>;
+}
+
+const { item } = Astro.props;
+const { embed, title } = item.data;
+
+// The player address is built here from a known provider, so a typo in a
+// content file can't point the page at some other site.
+let src: string;
+let ratio = '16 / 9';
+switch (embed.provider) {
+  case 'youtube':
+    src = `https://www.youtube-nocookie.com/embed/${embed.id}`;
+    break;
+  case 'vimeo':
+    src = `https://player.vimeo.com/video/${embed.id}?dnt=1`;
+    break;
+  case 'soundcloud':
+    src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(embed.url)}&color=%231f3a2b&visual=false`;
+    ratio = 'auto';
+    break;
+  case 'bandcamp':
+    src = `https://bandcamp.com/EmbeddedPlayer/${embed.kind}=${embed.id}/size=large/bgcol=ffffff/linkcol=3f6b35/tracklist=false/artwork=small/transparent=true/`;
+    ratio = 'auto';
+    break;
+}
+---
+
+<div class="embed" style={`aspect-ratio: ${ratio}`} data-ratio={ratio}>
+  <iframe
+    src={src}
+    title={title}
+    loading="lazy"
+    allow="encrypted-media; picture-in-picture; fullscreen"
+    referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+
+<style>
+  .embed {
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .embed[data-ratio='auto'] {
+    height: 166px;
+  }
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+</style>

@@ -1,0 +1,15 @@
+# NOT SHOWN YET: the cassowary-country repo is still private and has no live page.
+# When it is public and playing at the address below, add a screenshot next to this
+# file (cassowary-country.png), uncomment the two image lines, and set hidden: false.
+title: Cassowary Country
+blurb: >-
+  A 3D farm game seen over the farmer's shoulder. Throw tennis balls and boomerangs
+  to keep the cassowaries away, with Blue the shepherd dog at your side.
+play: https://karavayki.github.io/cassowary-country/
+source: https://github.com/Karavayki/cassowary-country
+# image: ./cassowary-country.png
+# imageAlt: Describe the screenshot in one sentence.
+facts:
+  - three.js
+order: 2
+hidden: true

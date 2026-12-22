@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  game: CollectionEntry<'games'>;
+  eager?: boolean;
+}
+
+const { game, eager = false } = Astro.props;
+const { title, blurb, play, source, image, imageAlt, facts } = game.data;
+const headingId = `game-${game.id}`;
+---
+
+<article class="game" aria-labelledby={headingId} data-game={game.id}>
+  <a class="shot" href={play} tabindex="-1" aria-hidden="true">
+    {
+      image ? (
+        <Image
+          src={image}
+          alt={imageAlt ?? ''}
+          widths={[480, 768, 1024]}
+          sizes="(min-width: 60rem) 38rem, 100vw"
+          loading={eager ? 'eager' : 'lazy'}
+          fetchpriority={eager ? 'high' : 'auto'}
+        />
+      ) : (
+        <div class="noshot" />
+      )
+    }
+  </a>
+  <div class="text">
+    <h3 id={headingId}>{title}</h3>
+    <p class="blurb">{blurb}</p>
+    {
+      facts.length > 0 && (
+        <ul class="facts">
+          {facts.map((f) => (
+            <li>{f}</li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="actions">
+      <a class="play" href={play} data-play>Play {title}</a>
+      {source && <a class="source" href={source} data-source>Source code</a>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .game {
+    display: grid;
+    gap: var(--s5) var(--s7);
+    align-items: center;
+  }
+  @media (min-width: 60rem) {
+    .game {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    }
+  }
+  .shot {
+    display: block;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--fern);
+    box-shadow:
+      0 1px 0 rgb(31 58 43 / 0.08),
+      0 18px 40px -18px rgb(31 58 43 / 0.45);
+  }
+  .shot img {
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+  }
+  .noshot {
+    aspect-ratio: 8 / 5;
+  }
+  h3 {
+    font-size: var(--step-3);
+    font-variation-settings: 'wdth' 85;
+  }
+  .blurb {
+    margin-top: var(--s4);
+    max-width: 42ch;
+  }
+  .facts {
+    list-style: none;
+    padding: 0;
+    margin: var(--s4) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s5);
+    color: var(--slate);
+    font-size: var(--step--1);
+  }
+  .actions {
+    margin-top: var(--s6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s4) var(--s6);
+  }
+  .play {
+    display: inline-block;
+    background: var(--marigold);
+    color: var(--moss);
+    font-weight: 700;
+    text-decoration: none;
+    padding: var(--s3) var(--s5);
+    border-radius: 999px;
+    box-shadow: inset 0 -3px 0 var(--marigold-deep);
+  }
+  .play:hover {
+    background: #f6c25e;
+  }
+  .play:active {
+    box-shadow: inset 0 -1px 0 var(--marigold-deep);
+    transform: translateY(1px);
+  }
+  .source {
+    color: var(--fern);
+  }
+</style>

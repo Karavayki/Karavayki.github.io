@@ -1,0 +1,118 @@
+name: Build, test and deploy
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 14 * * 1' # every Monday: catch outside links that died since the last push
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # only to push screenshots to the ci-shots branch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build (also checks every content file against its schema)
+        run: npm run build
+      - name: Check every link and that no page is empty
+        run: npm run check:links
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests (desktop and phone)
+        run: npm test
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            e2e-shots/
+            playwright-report/
+          retention-days: 14
+      - name: Save screenshots to the ci-shots branch
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -d e2e-shots ] || exit 0
+          mkdir -p /tmp/shots && cp -r e2e-shots/. /tmp/shots/
+          cd /tmp/shots
+          git init -q && git checkout -q -b ci-shots
+          git add -A
+          git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "Screenshots of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" ci-shots
+      - name: Package the site for Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  # GitHub Pages on a free account needs a public repo, so deploying is skipped while it's private.
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  live-check:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # only to push screenshots to the live-shots branch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Wait for the new version to be served
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS https://karavayki.github.io/ | grep -q "Andrei Kuznetsov" && exit 0
+            sleep 10
+          done
+          echo "The live site did not answer with the new page" && exit 1
+      - name: Check every link on the live site
+        run: npm run check:live
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests against the live site
+        run: npm test
+        env:
+          BASE_URL: https://karavayki.github.io/
+      - name: Save screenshots to the live-shots branch
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -d e2e-shots ] || exit 0
+          mkdir -p /tmp/shots && cp -r e2e-shots/. /tmp/shots/
+          cd /tmp/shots
+          git init -q && git checkout -q -b live-shots
+          git add -A
+          git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -qm "Live site screenshots"
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}" live-shots

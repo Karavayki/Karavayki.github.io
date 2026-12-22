@@ -1,0 +1,101 @@
+import { test, expect, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+
+const SHOTS = 'e2e-shots';
+mkdirSync(SHOTS, { recursive: true });
+
+function watchErrors(page: Page) {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('response', (r) => {
+    const url = new URL(r.url());
+    const own = url.origin === new URL(page.url() || 'http://x').origin;
+    if (own && r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
+  });
+  return errors;
+}
+
+test('home page shows the name, intro and every game', async ({ page }, info) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await expect(page).toHaveTitle('Andrei Kuznetsov');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Andrei Kuznetsov');
+  await expect(page.getByRole('heading', { name: 'Games' })).toBeVisible();
+
+  const games = page.locator('article[data-game]');
+  await expect(games).not.toHaveCount(0);
+  for (const game of await games.all()) {
+    const play = game.locator('[data-play]');
+    await expect(play).toBeVisible();
+    expect(await play.getAttribute('href')).toMatch(/^https:\/\//);
+    const img = game.locator('img');
+    if ((await img.count()) > 0) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+    }
+  }
+
+  // Puppy Finds Home is the first game; a game marked hidden must not show.
+  await expect(page.getByRole('link', { name: 'Play Puppy Finds Home' })).toHaveAttribute(
+    'href',
+    'https://karavayki.github.io/puppy-home-web/',
+  );
+  await expect(page.locator('article[data-game="cassowary-country"]')).toHaveCount(0);
+
+  await page.screenshot({ path: `${SHOTS}/home-${info.project.name}.png`, fullPage: true });
+  expect(errors).toEqual([]);
+});
+
+test('layout fits the screen with no sideways scrolling', async ({ page }) => {
+  await page.goto('/');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('keyboard users can reach the play button', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'no keyboard on phones');
+  await page.goto('/');
+  // Skip link, then the intro links, then the first Play button.
+  const reached: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab');
+    reached.push((await page.evaluate(() => document.activeElement?.textContent?.trim())) ?? '');
+  }
+  expect(reached[0]).toBe('Skip to content');
+  expect(reached).toContain('Play Puppy Finds Home');
+});
+
+test('every page the site links to exists and has content', async ({ page, request }) => {
+  await page.goto('/');
+  const origin = new URL(page.url()).origin;
+  const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+  const own = [...new Set(hrefs.filter((h) => h.startsWith(origin)).map((h) => h.split('#')[0]))];
+  expect(own.length).toBeGreaterThan(0);
+  for (const url of own) {
+    const res = await request.get(url);
+    expect(res.status(), url).toBe(200);
+    await page.goto(url);
+    await expect(page.getByRole('heading', { level: 1 }), url).toBeVisible();
+    const words = (await page.locator('main').innerText()).split(/\s+/).filter(Boolean).length;
+    expect(words, url).toBeGreaterThan(8);
+  }
+});
+
+test('the menu stays hidden while games are the only section', async ({ page }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Sections' });
+  const sections = await page.locator('main h2.section-title').count();
+  if (sections === 1) await expect(nav).toHaveCount(0);
+  else await expect(nav).toBeVisible();
+});
+
+test('a wrong address shows the not-found page', async ({ page }, info) => {
+  const res = await page.goto('/no-such-page/');
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText("This page isn't here");
+  await expect(page.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
+  await page.screenshot({ path: `${SHOTS}/404-${info.project.name}.png` });
+});

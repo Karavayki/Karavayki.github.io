@@ -1,0 +1,31 @@
+---
+// The /blog/ page exists only once at least one post is published,
+// so the site never shows an empty list.
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { publishedPosts } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return posts.length > 0 ? [{ params: { index: undefined }, props: { posts } }] : [];
+}
+
+const { posts } = Astro.props;
+---
+
+<Base title="Writing" description="Notes and articles.">
+  <section class="wrap page">
+    <h1>Writing</h1>
+    <PostList posts={posts} />
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-top: var(--s7);
+  }
+  h1 {
+    font-size: var(--step-3);
+    margin-bottom: var(--s7);
+  }
+</style>

@@ -1,0 +1,19 @@
+# A template for a track or video. It stays off the site while hidden is true.
+# Copy this file, fill it in, and set hidden: false. Pick one embed block.
+title: Example video
+date: 2026-12-22
+note: One optional sentence about it.
+hidden: true
+embed:
+  provider: youtube
+  id: dQw4w9WgXcQ   # the part after "v=" in the YouTube address
+# Other kinds of embed:
+#   provider: vimeo
+#   id: "76979871"
+#
+#   provider: soundcloud
+#   url: https://soundcloud.com/your-name/your-track
+#
+#   provider: bandcamp
+#   kind: album       # or track
+#   id: "1234567890"  # from Bandcamp's Share / Embed code

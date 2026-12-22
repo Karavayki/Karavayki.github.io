@@ -1,0 +1,111 @@
+---
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+import { site } from '../site.config';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Sections show in the menu only once they have something in them.
+const hasPosts = (await getCollection('posts', (p) => !p.data.draft)).length > 0;
+const hasMedia = (await getCollection('media', (m) => !m.data.hidden)).length > 0;
+const nav = [
+  { href: '/', label: 'Games' },
+  ...(hasPosts ? [{ href: '/blog/', label: 'Writing' }] : []),
+  ...(hasMedia ? [{ href: '/media/', label: 'Music and video' }] : []),
+];
+const showNav = nav.length > 1;
+const here = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#eef2ee" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {hasPosts && <link rel="alternate" type="application/rss+xml" title={`${site.name}: writing`} href="/rss.xml" />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {
+      showNav && (
+        <header class="wrap top">
+          <a class="home" href="/">
+            {site.name}
+          </a>
+          <nav aria-label="Sections">
+            {nav.map((item) => (
+              <a href={item.href} aria-current={here === item.href ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </header>
+      )
+    }
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="wrap foot">
+      <p>
+        © 2026 {site.name}.
+        {site.links.map((l) => <a href={l.href}>{l.label}</a>)}
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3) var(--s6);
+    align-items: baseline;
+    justify-content: space-between;
+    padding-block: var(--s5);
+  }
+  .home {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    gap: var(--s5);
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--slate);
+  }
+  nav a[aria-current='page'] {
+    color: var(--moss);
+    text-decoration: underline;
+    text-decoration-color: var(--marigold);
+    text-decoration-thickness: 3px;
+  }
+  .foot {
+    padding-block: var(--s8) var(--s6);
+    color: var(--slate);
+    font-size: var(--step--1);
+  }
+  .foot a {
+    margin-left: var(--s3);
+  }
+</style>
