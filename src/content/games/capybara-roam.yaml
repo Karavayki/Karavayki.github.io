@@ -9,4 +9,5 @@ imageAlt: A little voxel capybara on a grassy isometric island with broccoli, ca
 facts:
   - Keyboard or touch
   - TypeScript and PixiJS
+group: sketches
 order: 5

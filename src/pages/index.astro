@@ -6,7 +6,9 @@ import Embed from '../components/Embed.astro';
 import { site } from '../site.config';
 import { visibleGames, publishedPosts, visibleMedia } from '../lib/content';
 
-const games = await visibleGames();
+const allGames = await visibleGames();
+const games = allGames.filter((g) => g.data.group === 'featured');
+const sketches = allGames.filter((g) => g.data.group === 'sketches');
 const posts = (await publishedPosts()).slice(0, 3);
 const media = (await visibleMedia()).slice(0, 2);
 ---
@@ -49,6 +51,20 @@ const media = (await visibleMedia()).slice(0, 2);
       {games.map((game, i) => <GameCard game={game} eager={i === 0} />)}
     </div>
   </section>
+
+  {
+    sketches.length > 0 && (
+      <section class="wrap block sketches-block" aria-labelledby="sketches-title">
+        <h2 id="sketches-title" class="section-title">Older game sketches</h2>
+        <p class="lead">Earlier, simpler games. They all still play in your browser.</p>
+        <div class="sketches">
+          {sketches.map((game) => (
+            <GameCard game={game} compact />
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   {
     posts.length > 0 && (
@@ -129,6 +145,31 @@ const media = (await visibleMedia()).slice(0, 2);
   .games {
     display: grid;
     gap: var(--s9);
+  }
+  .sketches-block {
+    padding-top: var(--s9);
+  }
+  .sketches-block .section-title {
+    margin-bottom: var(--s2);
+  }
+  .lead {
+    color: var(--slate);
+    margin-bottom: var(--s6);
+    max-width: var(--measure);
+  }
+  .sketches {
+    display: grid;
+    gap: var(--s7) var(--s6);
+  }
+  @media (min-width: 40rem) {
+    .sketches {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 60rem) {
+    .sketches {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
   .media {
     display: grid;

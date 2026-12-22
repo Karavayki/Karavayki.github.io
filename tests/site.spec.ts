@@ -112,9 +112,22 @@ test('every page the site links to exists and has content', async ({ page, reque
 test('the menu stays hidden while games are the only section', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Sections' });
-  const sections = await page.locator('main h2.section-title').count();
-  if (sections === 1) await expect(nav).toHaveCount(0);
+  const others = await page.locator('#writing-title, #media-title').count();
+  if (others === 0) await expect(nav).toHaveCount(0);
   else await expect(nav).toBeVisible();
+});
+
+test('featured games come first and older sketches sit in their own section', async ({ page }) => {
+  await page.goto('/');
+  const featured = page.locator('section[aria-labelledby="games-title"] article[data-game]');
+  await expect(featured.first()).toHaveAttribute('data-game', 'puppy-finds-home');
+  await expect(featured.nth(1)).toHaveAttribute('data-game', 'cassowary-country');
+  const sketches = page.locator('section[aria-labelledby="sketches-title"]');
+  if ((await sketches.count()) > 0) {
+    await expect(sketches.getByRole('heading', { level: 2 })).toHaveText('Older game sketches');
+    await expect(sketches.locator('article[data-game]')).not.toHaveCount(0);
+    await expect(sketches.locator('article[data-game="puppy-finds-home"]')).toHaveCount(0);
+  }
 });
 
 test('a wrong address shows the not-found page', async ({ page }, info) => {

@@ -18,6 +18,8 @@ const games = defineCollection({
       imageAlt: z.string().optional(),
       // Short facts shown under the blurb, for example "Keyboard or touch".
       facts: z.array(z.string()).default([]),
+      // featured: big cards at the top. sketches: the smaller "Older game sketches" section.
+      group: z.enum(['featured', 'sketches']).default('featured'),
       // Smaller numbers come first.
       order: z.number().default(100),
       // true keeps the game off the site (for a game that isn't public yet).

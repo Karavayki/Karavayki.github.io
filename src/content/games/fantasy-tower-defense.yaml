@@ -9,4 +9,5 @@ imageAlt: An isometric grass board with a dirt road, coloured stone towers, a go
 facts:
   - Mouse or touch
   - TypeScript and PixiJS
+group: sketches
 order: 4

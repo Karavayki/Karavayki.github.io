@@ -35,7 +35,9 @@ LinkedIn).
 2. Copy `puppy-finds-home.yaml` to `my-game.yaml` and fill it in:
    `title`, `blurb`, `play` (the address where the game runs), `source`,
    `image: ./my-game.png`, `imageAlt` (one sentence describing the picture),
-   `facts` and `order` (smaller comes first).
+   `facts`, `order` (smaller comes first) and `group`:
+   `featured` (big cards at the top, the default) or `sketches` (the smaller
+   "Older game sketches" section further down).
 3. Push. CI checks that the Play and Source links work before deploying.
 
 To take a game off the site without deleting it, set `hidden: true` in its file.
