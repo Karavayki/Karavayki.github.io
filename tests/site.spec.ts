@@ -52,6 +52,10 @@ test('home page shows the name, intro and every game', async ({ page }, info) =>
     'href',
     'https://karavayki.github.io/cassowary-country/',
   );
+  await expect(page.getByRole('link', { name: 'Play Asteroid Fly-Through' })).toHaveAttribute(
+    'href',
+    'https://karavayki.github.io/asteroid-flythrough-web/',
+  );
 
   await page.screenshot({ path: `${SHOTS}/home-${info.project.name}.png`, fullPage: true });
   expect(errors).toEqual([]);
