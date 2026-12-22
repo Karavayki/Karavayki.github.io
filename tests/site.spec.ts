@@ -72,7 +72,16 @@ test('every page the site links to exists and has content', async ({ page, reque
   await page.goto('/');
   const origin = new URL(page.url()).origin;
   const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-  const own = [...new Set(hrefs.filter((h) => h.startsWith(origin)).map((h) => h.split('#')[0]))];
+  // Games can live on the same host (karavayki.github.io/puppy-home-web/) but
+  // are separate sites: their links are checked by the link checker instead.
+  const games = await page.locator('[data-play]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+  const own = [
+    ...new Set(
+      hrefs
+        .filter((h) => h.startsWith(origin) && !games.some((g) => h.startsWith(g)))
+        .map((h) => h.split('#')[0]),
+    ),
+  ];
   expect(own.length).toBeGreaterThan(0);
   for (const url of own) {
     const res = await request.get(url);
