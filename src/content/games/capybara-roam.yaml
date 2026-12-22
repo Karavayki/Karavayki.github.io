@@ -5,7 +5,7 @@ blurb: >-
 play: https://karavayki.github.io/capybara-roam-web/
 source: https://github.com/Karavayki/capybara-roam-web
 image: ./capybara-roam.png
-imageAlt: A capybara on a grassy isometric island with broccoli, cacti and an opossum, surrounded by sea with red piranhas.
+imageAlt: A little voxel capybara on a grassy isometric island with broccoli, cacti and an opossum, surrounded by sea with red piranhas.
 facts:
   - Keyboard or touch
   - TypeScript and PixiJS
