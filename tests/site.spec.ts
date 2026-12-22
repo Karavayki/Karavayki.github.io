@@ -31,6 +31,11 @@ test('home page shows the name, intro and every game', async ({ page }, info) =>
     const play = game.locator('[data-play]');
     await expect(play).toBeVisible();
     expect(await play.getAttribute('href')).toMatch(/^https:\/\//);
+    const source = game.locator('[data-source]');
+    if ((await source.count()) > 0) {
+      expect(await source.getAttribute('href')).toMatch(/^https:\/\/github\.com\/Karavayki\//);
+      await expect(game.locator('.star')).toContainText('a star there is always appreciated');
+    }
     const img = game.locator('img');
     if ((await img.count()) > 0) {
       await img.scrollIntoViewIfNeeded();

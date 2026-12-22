@@ -43,8 +43,19 @@ const headingId = `game-${game.id}`;
     }
     <div class="actions">
       <a class="play" href={play} data-play>Play {title}</a>
-      {source && <a class="source" href={source} data-source>Source code</a>}
     </div>
+    {
+      source && (
+        <p class="star">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+            <path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" />
+          </svg>
+          <span>
+            Enjoyed it? The code is <a href={source} data-source>on GitHub</a>, and a star there is always appreciated.
+          </span>
+        </p>
+      )
+    }
   </div>
 </article>
 
@@ -118,7 +129,24 @@ const headingId = `game-${game.id}`;
     box-shadow: inset 0 -1px 0 var(--marigold-deep);
     transform: translateY(1px);
   }
-  .source {
+  .star {
+    margin-top: var(--s5);
+    display: flex;
+    gap: var(--s2);
+    align-items: flex-start;
+    max-width: 40ch;
+    color: var(--slate);
+    font-size: var(--step--1);
+  }
+  .star svg {
+    flex: none;
+    margin-top: 0.1em;
+    fill: none;
+    stroke: var(--marigold-deep);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .star a {
     color: var(--fern);
   }
 </style>
