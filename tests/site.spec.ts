@@ -56,6 +56,10 @@ test('home page shows the name, intro and every game', async ({ page }, info) =>
     'href',
     'https://karavayki.github.io/asteroid-flythrough-web/',
   );
+  await expect(page.getByRole('link', { name: 'Play Fantasy Tower Defense' })).toHaveAttribute(
+    'href',
+    'https://karavayki.github.io/fantasy-tower-defense-web/',
+  );
 
   await page.screenshot({ path: `${SHOTS}/home-${info.project.name}.png`, fullPage: true });
   expect(errors).toEqual([]);

@@ -1,0 +1,12 @@
+title: Fantasy Tower Defense
+blurb: >-
+  Build archer, crossbow, artillery and airship towers on an isometric board and hold off
+  ten waves of goblins: walkers, flyers, laser goblins and pink bombers.
+play: https://karavayki.github.io/fantasy-tower-defense-web/
+source: https://github.com/Karavayki/fantasy-tower-defense-web
+image: ./fantasy-tower-defense.png
+imageAlt: An isometric grass board with a dirt road, coloured stone towers, a golden airship and goblins walking toward a small gate.
+facts:
+  - Mouse or touch
+  - TypeScript and PixiJS
+order: 4
