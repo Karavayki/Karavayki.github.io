@@ -64,10 +64,7 @@ const here = Astro.url.pathname;
       <slot />
     </main>
     <footer class="wrap foot">
-      <p>
-        © 2026 {site.name}.
-        {site.links.map((l) => <a href={l.href}>{l.label}</a>)}
-      </p>
+      <p>© 2026 {site.name}</p>
     </footer>
   </body>
 </html>
@@ -104,8 +101,5 @@ const here = Astro.url.pathname;
     padding-block: var(--s8) var(--s6);
     color: var(--slate);
     font-size: var(--step--1);
-  }
-  .foot a {
-    margin-left: var(--s3);
   }
 </style>
