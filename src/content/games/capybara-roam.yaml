@@ -1,0 +1,12 @@
+title: Capybara Roam
+blurb: >-
+  Wander sunny islands as a capybara: swim between them, munch broccoli and pumpkins,
+  make friends with hedgehogs and opossums, and keep clear of the cacti.
+play: https://karavayki.github.io/capybara-roam-web/
+source: https://github.com/Karavayki/capybara-roam-web
+image: ./capybara-roam.png
+imageAlt: A capybara on a grassy isometric island with broccoli, cacti and an opossum, surrounded by sea with red piranhas.
+facts:
+  - Keyboard or touch
+  - TypeScript and PixiJS
+order: 5
