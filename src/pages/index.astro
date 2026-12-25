@@ -8,6 +8,7 @@ import { visibleGames, publishedPosts, visibleMedia } from '../lib/content';
 
 const allGames = await visibleGames();
 const games = allGames.filter((g) => g.data.group === 'featured');
+const inDevelopment = allGames.filter((g) => g.data.group === 'development');
 const sketches = allGames.filter((g) => g.data.group === 'sketches');
 const posts = (await publishedPosts()).slice(0, 3);
 const media = (await visibleMedia()).slice(0, 2);
@@ -51,6 +52,19 @@ const media = (await visibleMedia()).slice(0, 2);
       {games.map((game, i) => <GameCard game={game} eager={i === 0} />)}
     </div>
   </section>
+
+  {
+    inDevelopment.length > 0 && (
+      <section class="wrap block dev-block" aria-labelledby="development-title">
+        <h2 id="development-title" class="section-title">Games in development</h2>
+        <div class="games">
+          {inDevelopment.map((game) => (
+            <GameCard game={game} />
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   {
     sketches.length > 0 && (
@@ -145,6 +159,9 @@ const media = (await visibleMedia()).slice(0, 2);
   .games {
     display: grid;
     gap: var(--s9);
+  }
+  .dev-block {
+    padding-top: var(--s9);
   }
   .sketches-block {
     padding-top: var(--s9);

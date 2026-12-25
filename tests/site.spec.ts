@@ -122,6 +122,16 @@ test('featured games come first and older sketches sit in their own section', as
   const featured = page.locator('section[aria-labelledby="games-title"] article[data-game]');
   await expect(featured.first()).toHaveAttribute('data-game', 'puppy-finds-home');
   await expect(featured.nth(1)).toHaveAttribute('data-game', 'cassowary-country');
+  const dev = page.locator('section[aria-labelledby="development-title"]');
+  if ((await dev.count()) > 0) {
+    await expect(dev.getByRole('heading', { level: 2 })).toHaveText('Games in development');
+    await expect(dev.locator('article[data-game]')).not.toHaveCount(0);
+    // It sits between the featured games and the older sketches.
+    const order = await page.locator('main h2').allTextContents();
+    expect(order.indexOf('Games in development')).toBeGreaterThan(order.indexOf('Games'));
+    const sk = order.indexOf('Older game sketches');
+    if (sk >= 0) expect(order.indexOf('Games in development')).toBeLessThan(sk);
+  }
   const sketches = page.locator('section[aria-labelledby="sketches-title"]');
   if ((await sketches.count()) > 0) {
     await expect(sketches.getByRole('heading', { level: 2 })).toHaveText('Older game sketches');

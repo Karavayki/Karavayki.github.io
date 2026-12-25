@@ -36,7 +36,8 @@ LinkedIn).
    `title`, `blurb`, `play` (the address where the game runs), `source`,
    `image: ./my-game.png`, `imageAlt` (one sentence describing the picture),
    `facts`, `order` (smaller comes first) and `group`:
-   `featured` (big cards at the top, the default) or `sketches` (the smaller
+   `featured` (big cards at the top, the default), `development` (the
+   "Games in development" section under them) or `sketches` (the smaller
    "Older game sketches" section further down).
 3. Push. CI checks that the Play and Source links work before deploying.
 
