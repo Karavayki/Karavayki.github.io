@@ -23,7 +23,7 @@ test('home page shows the name, intro and every game', async ({ page }, info) =>
   await page.goto('/');
   await expect(page).toHaveTitle('Andrei Kuznetsov');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Andrei Kuznetsov');
-  await expect(page.getByRole('heading', { name: 'Games' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Games', exact: true })).toBeVisible();
 
   const games = page.locator('article[data-game]');
   await expect(games).not.toHaveCount(0);
