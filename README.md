@@ -62,6 +62,13 @@ site to about 1 GB and files to 100 MB, so this keeps the site small and fast.)
    address, or the Bandcamp album or track number from its Share / Embed box.
 3. Set `hidden: false`.
 
+## Visit counts
+
+`src/lib/visits.ts` counts visits and Play clicks with [GoatCounter](https://www.goatcounter.com/),
+without cookies. Only the live site counts: local copies and automated tests send nothing. To leave your
+own browser out, open <https://karavayki.github.io/#toggle-goatcounter> once in it (once more to undo).
+Each game has its own small copy of the counter.
+
 ## Run it on your computer
 
 Needs Node.js 22.23.4 or newer.
@@ -127,7 +134,8 @@ domain of your project sites. After this, Puppy Finds Home moves to
 5. In the code, change `SITE` in `astro.config.mjs` and the `Sitemap:` line in
    `public/robots.txt` to the new address, and change the address in
    `scripts/check-links.mjs`, `package.json` (`check:live`) and the live-check
-   job in `.github/workflows/site.yml`.
+   job in `.github/workflows/site.yml`. Change `SITE` in `src/lib/visits.ts` here and in each
+   game's `visits` file too, or visits stop being counted.
 6. The `play` links in `src/content/games/*.yaml` can stay as they are, because
    GitHub redirects them. Changing them to the new domain saves one redirect.
 

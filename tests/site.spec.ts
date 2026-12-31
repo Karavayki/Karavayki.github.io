@@ -147,3 +147,62 @@ test('a wrong address shows the not-found page', async ({ page }, info) => {
   await expect(page.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
   await page.screenshot({ path: `${SHOTS}/404-${info.project.name}.png` });
 });
+
+// The visit counter, checked without counting anything: its requests are caught here and never leave the test. The
+// page is opened under its public address, answered by the local build unless BASE_URL points at the live site.
+async function visit(page: Page, path: string, person = true) {
+  const site = 'https://karavayki.github.io/';
+  const counts: URLSearchParams[] = [];
+  if (!process.env.BASE_URL)
+    await page.route(`${site}**`, async (route) => {
+      const url = route.request().url().replace(site, 'http://localhost:4321/');
+      await route.fulfill({ response: await route.fetch({ url }) });
+    });
+  await page.route('https://karavayki.goatcounter.com/**', (route) => {
+    counts.push(new URL(route.request().url()).searchParams);
+    return route.fulfill({ status: 200, body: '' });
+  });
+  if (person) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+  await page.goto(site + path);
+  return { counts, names: () => counts.map((c) => c.get('p')) };
+}
+
+test('visits and clicks are counted, with nothing typed in the address', async ({ page }) => {
+  const { counts, names } = await visit(page, '?ref=friends&note=private-words');
+  await expect.poll(names).toEqual(['/']);
+  expect(counts[0].get('q')).toBe('?ref=friends');
+  // keep the clicks from leaving the page
+  await page.evaluate(() => addEventListener('click', (e) => e.preventDefault()));
+  await page.getByRole('link', { name: 'Play Cassowary Country' }).click();
+  await page.locator('[data-game="cassowary-country"] [data-source]').click();
+  await page.locator('.links a').first().click();
+  await expect
+    .poll(names)
+    .toEqual(['/', 'homepage/play/cassowary-country', 'homepage/code/cassowary-country', 'homepage/link/github']);
+  for (const c of counts) expect(c.toString()).not.toContain('private');
+});
+
+test('a mistyped address is counted only as the not-found page', async ({ page }) => {
+  const { counts, names } = await visit(page, 'private-words/');
+  await expect.poll(() => names().length).toBe(1);
+  expect(names()[0]).toMatch(/^\/404\/?$/);
+  expect(counts[0].toString()).not.toContain('private');
+});
+
+test('automated browsers, and browsers switched off by their owner, are not counted', async ({ page, context }) => {
+  const robot = await visit(page, '', false);
+  await page.waitForTimeout(500);
+  expect(robot.names()).toEqual([]);
+
+  const own = await context.newPage();
+  let said = '';
+  own.on('dialog', (d) => {
+    said = d.message();
+    void d.accept();
+  });
+  const { names } = await visit(own, '#toggle-goatcounter');
+  await expect.poll(() => said).toContain('no longer counted');
+  await own.reload();
+  await own.waitForTimeout(500);
+  expect(names()).toEqual([]);
+});

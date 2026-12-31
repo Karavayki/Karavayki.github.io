@@ -66,6 +66,15 @@ const here = Astro.url.pathname;
     <footer class="wrap foot">
       <p>© 2026 {site.name}</p>
     </footer>
+    <script>
+      import { countClicks, countVisit, toggleOwnVisits } from '../lib/visits';
+
+      toggleOwnVisits();
+      // the page's own fixed address, so a mistyped one is counted as /404 and never sent as typed
+      const page = new URL(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href);
+      countVisit(page.pathname, document.title);
+      countClicks();
+    </script>
   </body>
 </html>
 
